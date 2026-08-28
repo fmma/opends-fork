@@ -16,9 +16,7 @@
 struct aisio_config {
 	/* multi-process group the HOMI server is primary of */
 	uint32_t homi_id;
-	/* mountpoint of the filesystem on the group's device, or empty */
-	char mount[AISIO_CONFIG_MOUNT_MAXLEN];
-	int n_io_threads;
+	int n_io_threads; /* process total, split over the devices */
 	uint32_t queue_depth;
 	uint32_t idle_spin_us;
 	bool busy_spin;
@@ -31,7 +29,16 @@ struct aisio_config {
 	int write_bufs;          /* most buffers the driver pins */
 };
 
-/* Returns 0, or -EINVAL after a message on stderr. */
-int opends_aisio_config_read(struct aisio_config *cfg);
+/* The homi group to join, on its own because device discovery needs it
+ * before the rest is read. */
+int opends_aisio_config_homi_id(uint32_t *out);
+
+/* Everything else. Returns 0, or -EINVAL after a message on stderr. */
+int opends_aisio_config_read(struct aisio_config *cfg, int n_devices);
+
+/* The mountpoint of device di's filesystem: OPENDS_HOMI_MNT's entry, or
+ * empty in raw block mode when the variable is not set. */
+int opends_aisio_config_mount(const struct aisio_config *cfg, int di,
+                              int n_devices, char *out, size_t out_len);
 
 #endif /* OPENDS_AISIO_CONFIG_H_ */
