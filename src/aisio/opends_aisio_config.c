@@ -24,6 +24,7 @@
 #define ENV_RAW_BLOCK "OPENDS_AISIO_RAW_BLOCK"
 #define ENV_WRITE_BUF_MB "OPENDS_AISIO_WRITE_BUF_MB"
 #define ENV_WRITE_BUFS "OPENDS_AISIO_WRITE_BUFS"
+#define ENV_CQ_MIRROR "OPENDS_AISIO_CQ_MIRROR"
 #define DEFAULT_HOMI_ID 1
 #define DEFAULT_IO_THREADS 2
 #define MAX_IO_THREADS 15
@@ -131,6 +132,9 @@ opends_aisio_config_read(struct aisio_config *cfg, int n_devices)
 
 	const char *raw = getenv(ENV_RAW_BLOCK);
 	cfg->raw_block_enabled = raw && raw[0] && raw[0] != '0';
+
+	const char *cqm = getenv(ENV_CQ_MIRROR);
+	cfg->cq_mirror = cqm && cqm[0] && cqm[0] != '0';
 
 	if (env_int(ENV_HOST_HEAP_MB, DEFAULT_HOST_HEAP_MB, 1, MAX_HEAP_MB,
 	            &n) < 0) {
