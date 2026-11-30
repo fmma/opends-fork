@@ -224,7 +224,8 @@ The AiSIO backend reads its configuration from environment variables at
 `opends_driver_open`. Values that are out of range, or not a number, fail
 the open. The devices are not configured here: the driver takes them from
 the multi-process runtime the homi server created, so the homi command line
-is the only place they are named.
+is the only place they are named. The exception is `OPENDS_AISIO_FABRICS`,
+which names NVMe-oF targets instead of a homi group.
 
 - `OPENDS_HOMI_MNT`: Mountpoints of the filesystems on the devices the homi
   group holds, a comma-separated list paired with the runtime's device order.
@@ -273,6 +274,26 @@ is the only place they are named.
   return `OPENDS_MEMORY_TYPE_INVALID` for a buffer in CPU memory, and
   `opends_stream_register` returns `OPENDS_IO_NOT_SUPPORTED` on a driver
   without GPU workers.
+- `OPENDS_AISIO_FABRICS`: NVMe-oF targets in place of the homi group, a
+  comma-separated list of `addr:port/subnqn`, one per drive in device order.
+
+  ```
+  OPENDS_AISIO_FABRICS=172.16.16.8:4420/nqn.2014-08.org.nvmexpress:uuid:3f9d2e6c-0c5b-4b1e-9b7a-6d2f1c8a4e10
+  ```
+
+  Each target is opened through xNVMe's SPDK backend, which probes TCP and
+  then RDMA at that address, as a controller of this process alone. No homi
+  server is involved, and the homi and heap variables are ignored. A file
+  is still mapped under a lease on a mount, here a kernel mount of the same
+  namespace (`nvme connect`), named in `OPENDS_HOMI_MNT` as for a local
+  drive. `tasks/steps/fabrics_loop_up.sh` sets that up on a single host over
+  Soft-RoCE. SPDK reaches the RDMA device through userspace libibverbs, so
+  the host needs the matching provider library (`RDMAV_DRIVERS=<dir>/librxe`
+  names one that is not installed). Only CPU memory is served, so
+  `OPENDS_AISIO_WORKERS_PER_DRIVE` has to be `gpu0=0,cpu0=N`. Anything
+  else fails the open, the default included. The buffers come from SPDK's
+  hugepages and not from the homi heap. This is a prototype of the fabrics
+  path ahead of xNVMe's native fabrics backend.
 - `OPENDS_AISIO_QUEUE_DEPTH`: xNVMe queue depth per worker. Default 8.
 - `OPENDS_AISIO_CPU_MASK`: Hex mask of CPUs for the workers (e.g. `0xf0`).
   Each worker gets a one-CPU affinity via `pthread_attr_setaffinity_np(3)`:

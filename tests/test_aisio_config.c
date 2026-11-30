@@ -108,14 +108,21 @@ const struct opends_accel_ops *const opends_accel = &stub_ops;
 
 /* Read the configuration with the worker setting as given; NULL unsets it. */
 static int
-read_cfg(struct aisio_config *cfg, int n_devices, const char *per_drive)
+read_cfg_mode(struct aisio_config *cfg, int n_devices, const char *per_drive,
+              bool fabrics)
 {
 	if (per_drive) {
 		setenv("OPENDS_AISIO_WORKERS_PER_DRIVE", per_drive, 1);
 	} else {
 		unsetenv("OPENDS_AISIO_WORKERS_PER_DRIVE");
 	}
-	return opends_aisio_config_read(cfg, n_devices);
+	return opends_aisio_config_read(cfg, n_devices, fabrics);
+}
+
+static int
+read_cfg(struct aisio_config *cfg, int n_devices, const char *per_drive)
+{
+	return read_cfg_mode(cfg, n_devices, per_drive, false);
 }
 
 static void
@@ -229,6 +236,43 @@ test_cpu_only(void)
 	stub_ops = saved;
 }
 
+static void
+test_fabrics(void)
+{
+	struct aisio_fabrics_target t[2];
+	struct aisio_config cfg;
+	int err;
+	int n;
+
+	unsetenv("OPENDS_AISIO_FABRICS");
+	err = opends_aisio_config_fabrics(t, 2, &n);
+	check(err == 0 && n == 0, "no fabrics targets by default");
+	setenv("OPENDS_AISIO_FABRICS",
+	       "10.0.0.1:4420/nqn.a,10.0.0.2:4420/nqn.b", 1);
+	err = opends_aisio_config_fabrics(t, 2, &n);
+	check(err == 0 && n == 2 && !strcmp(t[0].traddr, "10.0.0.1:4420") &&
+	              !strcmp(t[0].subnqn, "nqn.a") &&
+	              !strcmp(t[1].subnqn, "nqn.b"),
+	      "two fabrics targets, in order");
+	err = opends_aisio_config_fabrics(t, 1, &n);
+	check(err < 0, "more targets than the driver takes refused");
+	setenv("OPENDS_AISIO_FABRICS", "10.0.0.1:4420", 1);
+	err = opends_aisio_config_fabrics(t, 2, &n);
+	check(err < 0, "a target without a subsystem refused");
+	unsetenv("OPENDS_AISIO_FABRICS");
+
+	err = read_cfg_mode(&cfg, 2, "gpu0=0,cpu0=2", true);
+	check(err == 0 && cfg.workers_per_drive[OPENDS_MEM_GPU] == 0 &&
+	              cfg.n_workers == 4,
+	      "fabrics: gpu0=0,cpu0=2 on two targets is four CPU workers");
+	err = read_cfg_mode(&cfg, 1, NULL, true);
+	check(err < 0, "fabrics: the default row refused");
+	err = read_cfg_mode(&cfg, 1, "gpu0=2,cpu0=2", true);
+	check(err < 0, "fabrics: GPU workers refused");
+	err = read_cfg_mode(&cfg, 1, "cpu0=2", true);
+	check(err < 0, "fabrics: cpu0=2 alone refused");
+}
+
 int
 main(void)
 {
@@ -236,6 +280,7 @@ main(void)
 	test_workers_per_drive();
 	test_cpu_workers();
 	test_cpu_only();
+	test_fabrics();
 
 	if (failures) {
 		fprintf(stderr, "%d check(s) failed\n", failures);
