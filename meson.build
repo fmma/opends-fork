@@ -232,7 +232,7 @@ else
   executable('test_sync_read_cufile', 'tests/skip.c')
 endif
 
-aisio_test_enabled = aisio_enabled and cuda_dep.found()
+aisio_test_enabled = aisio_enabled and (accel_backend == 'rocm' or cuda_dep.found())
 
 aisio_tests = [
   'sync_read',
@@ -250,7 +250,11 @@ aisio_tests = [
   'raw_block',
 ]
 
-if aisio_test_enabled
+# The tests call the CUDA API. For ROCm, tests/hip gives HIP's calls the CUDA names.
+if aisio_test_enabled and accel_backend == 'rocm'
+  aisio_test_inc_dirs = [include_directories('tests/hip'), tests_inc] + accel_inc
+  aisio_test_deps = [opends_aisio_dep, hip_dep, threads_dep]
+elif aisio_test_enabled
   aisio_test_inc_dirs = [tests_inc] + accel_inc
   aisio_test_deps = [opends_aisio_dep, cuda_dep, cuda_drv_dep, threads_dep]
 endif
@@ -269,7 +273,7 @@ foreach t : aisio_tests
   endif
 endforeach
 
-if aisio_test_enabled
+if aisio_test_enabled and accel_backend == 'cuda'
   executable('sync_read_example',
     'examples/sync_read.c',
     include_directories : aisio_test_inc_dirs,
