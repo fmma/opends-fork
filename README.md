@@ -230,7 +230,10 @@ open.
   that holds the file. There is no default, and the open fails without the
   variable, except in raw block mode, where the registration of a file fails
   instead. In raw block mode an entry may also be empty, for a device with no
-  filesystem.
+  filesystem. The open also fails when the file system at a mount is not the
+  file system on the device paired with that mount. The driver compares the
+  unique ids of the two file systems. Two drives that hold copies of one file
+  system have the same id and are not told apart.
 - `OPENDS_AISIO_IO_THREADS`: Total number of internal IO worker threads.
   Default 1, or the device count when that is larger. Driver open creates one
   NVMe queue per worker and splits the workers evenly over the devices, the

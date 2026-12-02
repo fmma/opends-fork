@@ -276,6 +276,9 @@ struct nvme_device {
 	uint32_t lba_shift;
 	uint32_t mdts_nbytes;
 	uint64_t ns_nbytes;
+	int fs_read_rc;      /* 1 while the read of the first block is out */
+	bool fs_found;       /* the namespace starts with a file system */
+	uint8_t fs_uuid[16]; /* unique id of the file system, as read by xal */
 	struct io_worker *workers;
 	int n_workers;
 	uint32_t rr_next;
