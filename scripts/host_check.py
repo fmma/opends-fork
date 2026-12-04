@@ -20,6 +20,7 @@ from pathlib import Path
 from _helpers import ROOT, fail, ok
 
 NVME_CLASS = "0x010802"
+USER_DRIVERS = ("vfio-pci", "uio_pci_generic")
 HUGEPAGES = 1024  # of 2 MiB, the README's number for the default settings
 TOOLS = ("nvcc", "meson", "ninja", "cc", "git", "pkg-config", "rsync")
 MODULES = ("ublk_drv", "dmabuf_import", "iommu_map_pa", "vfio-pci",
@@ -89,9 +90,13 @@ def judge(facts, test, run_cmd=""):
     if need(facts.get("drive_class") == NVME_CLASS,
             f"nvme_bdf {bdf} is an NVMe function"):
         driver = facts.get("drive_driver") or "nothing"
-        if need(driver == "nvme",
-                f"{bdf} is on the kernel driver, where a job starts",
-                f"it is on {driver}"):
+        kernel = driver == "nvme"
+        if need(kernel or driver in USER_DRIVERS,
+                f"{bdf} is on a driver a job starts from", f"it is on {driver}") \
+                and not kernel:
+            out.append(("warn", f"the file system of {bdf} is not checked: "
+                                f"the drive is on {driver}"))
+        elif kernel:
             ns = facts.get("drive_ns")
             need(bool(ns), f"a namespace of {bdf}")
             need(facts.get("drive_fs") == "xfs", f"an XFS on {ns} for the datasets",
@@ -99,8 +104,8 @@ def judge(facts, test, run_cmd=""):
             other = [m for m in facts.get("drive_mounts", "").split() if m != mount]
             need(not other, f"{ns} is mounted nowhere but {mount}",
                  f"it is on {', '.join(other)}")
-        attach = ("vfio-pci" if facts.get("iommu") in ("DMA", "DMA-FQ")
-                  else "uio_pci_generic")
+        attach = driver if driver in USER_DRIVERS else (
+            "vfio-pci" if facts.get("iommu") in ("DMA", "DMA-FQ") else "uio_pci_generic")
         need(facts.get(f"module_{attach}") == "1",
              f"the module {attach}, which the drive attaches through here")
         if attach == "vfio-pci":
