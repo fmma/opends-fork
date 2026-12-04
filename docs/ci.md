@@ -76,6 +76,49 @@ so a collector fetches one artifact per job. The reference datasets
 must already be present on the machine. The suite removes its files at
 the end of a run.
 
+### A job on another machine
+
+`scripts/cijoe_job.py <host> <job>` runs one of these jobs on a machine
+of choice, from a checkout on a workstation. It is for checking a change
+on a machine other than the CI's, so that nothing is tuned to that one
+machine. cijoe drives the machine over ssh, as in the README's manual
+flow, through the steps that `run-on-nvme-cuda.yml` has for the job: the
+sync, the stack check, the dependency and OpenDS builds, the job, its
+report and its results bundle, and the teardown, which also runs when a
+step failed or the run was interrupted. A command after the job runs in
+place of the job's own, for example a bench narrowed to one dataset or
+to some knob values.
+
+`<host>` names a config pair in `~/.config/opends-ci/<host>/`: a
+`transport.toml` as `configs/transport.toml.example`, with the machine's
+address and a key that logs in to root there, and a `test.toml` with the
+machine's `nvme_bdf` and `mount_point`.
+
+The run keeps nothing on the machine, so that it measures the commit and
+its pins and nothing a run before it left. Every path of the job is in
+one directory under `/tmp` there, which goes when the job has ended. A
+model that the job's benchmark names comes from `~/.cache/opends-bench/`
+on the workstation, where it is downloaded once, unless the machine has
+it in `/var/cache/opends-bench/`. Before the job `scripts/host_check.py`
+asks the machine for what the README requires and stops when something
+is not met. After it `scripts/host_state.py` compares the machine with
+how it was: the loaded modules, the drive's driver, the mounts, the
+hugepages, the governors, the GPU's persistence mode, and the files of
+the directories a build or a run could write to. It unloads the modules
+the run loaded and puts `/run/homi` back. Anything else that differs it
+names and leaves, and the run then ends with status 3. The bundle and
+the logs end in `~/opends-runs/<host>/`.
+
+The script takes no lease and uploads nothing: hold the machine
+yourself. When the connection is lost during a run, the stack stays up
+on the machine; run the job's last step, the teardown, by hand. The
+workstation needs cijoe and an rsync of 3.2.3 or newer, and the machine
+needs step 1 of "Runner machine" below. A record of such a run has no
+`ci` block.
+
+`scripts/tests` runs the script against stub commands in the `test-ref`
+job.
+
 ### Repository setup
 
 One-time GitHub configuration on the repository the workflow runs in:
