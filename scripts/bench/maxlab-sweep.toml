@@ -1,0 +1,404 @@
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# The sweep for maxlab, a machine with a drive of twice the rate of the CI's
+# and a small one-command limit (PM1753, 256 KiB): pass it to run.py with
+# --sweep-file. It differs from sweep.toml in three ways. The read admission
+# is off, since it costs throughput on this drive. The small files run with
+# more workers at real depths, where a faster drive leaves room. The knob
+# studies of sweep.toml are left out.
+
+[[config]]
+io_threads = 1
+queue_depth = 1
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 1
+queue_depth = 4
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 1
+queue_depth = 8
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 1
+queue_depth = 16
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 1
+queue_depth = 32
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 1
+queue_depth = 64
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 1
+queue_depth = 128
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 1
+queue_depth = 256
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 2
+queue_depth = 1
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 2
+queue_depth = 4
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 2
+queue_depth = 8
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 2
+queue_depth = 16
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 2
+queue_depth = 32
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 2
+queue_depth = 64
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 2
+queue_depth = 128
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 2
+queue_depth = 256
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 4
+queue_depth = 1
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 4
+queue_depth = 4
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 4
+queue_depth = 8
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 4
+queue_depth = 16
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 4
+queue_depth = 32
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 4
+queue_depth = 64
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 4
+queue_depth = 128
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+io_threads = 4
+queue_depth = 256
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["filesize8gib", "tiktokish", "lmcacheish"]
+mode = ["sync", "stream", "async"]
+
+[[config]]
+name = "small_t1_q8"
+io_threads = 1
+queue_depth = 8
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["imagenetish"]
+mode = ["stream", "async"]
+
+[[config]]
+name = "small_t1_q32"
+io_threads = 1
+queue_depth = 32
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["imagenetish"]
+mode = ["stream", "async"]
+
+[[config]]
+name = "small_t1_q128"
+io_threads = 1
+queue_depth = 128
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["imagenetish"]
+mode = ["stream", "async"]
+
+[[config]]
+name = "small_t1_q512"
+io_threads = 1
+queue_depth = 512
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["imagenetish"]
+mode = ["stream", "async"]
+
+[[config]]
+name = "small_t2_q8"
+io_threads = 2
+queue_depth = 8
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["imagenetish"]
+mode = ["stream", "async"]
+
+[[config]]
+name = "small_t2_q32"
+io_threads = 2
+queue_depth = 32
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["imagenetish"]
+mode = ["stream", "async"]
+
+[[config]]
+name = "small_t2_q128"
+io_threads = 2
+queue_depth = 128
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["imagenetish"]
+mode = ["stream", "async"]
+
+[[config]]
+name = "small_t2_q512"
+io_threads = 2
+queue_depth = 512
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["imagenetish"]
+mode = ["stream", "async"]
+
+[[config]]
+name = "small_t4_q8"
+io_threads = 4
+queue_depth = 8
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["imagenetish"]
+mode = ["stream", "async"]
+
+[[config]]
+name = "small_t4_q32"
+io_threads = 4
+queue_depth = 32
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["imagenetish"]
+mode = ["stream", "async"]
+
+[[config]]
+name = "small_t4_q128"
+io_threads = 4
+queue_depth = 128
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["imagenetish"]
+mode = ["stream", "async"]
+
+[[config]]
+name = "small_t4_q512"
+io_threads = 4
+queue_depth = 512
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["imagenetish"]
+mode = ["stream", "async"]
+
+[[config]]
+name = "small_t8_q8"
+io_threads = 8
+queue_depth = 8
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["imagenetish"]
+mode = ["stream", "async"]
+
+[[config]]
+name = "small_t8_q32"
+io_threads = 8
+queue_depth = 32
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["imagenetish"]
+mode = ["stream", "async"]
+
+[[config]]
+name = "small_t8_q128"
+io_threads = 8
+queue_depth = 128
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["imagenetish"]
+mode = ["stream", "async"]
+
+[[config]]
+name = "small_t8_q512"
+io_threads = 8
+queue_depth = 512
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["imagenetish"]
+mode = ["stream", "async"]
+
+[[config]]
+name = "small_sync_t1_q256"
+io_threads = 1
+queue_depth = 256
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["imagenetish"]
+mode = ["sync"]
+
+[[config]]
+name = "small_sync_t4_q32"
+io_threads = 4
+queue_depth = 32
+assume_aligned_only = 0
+idle_spin = 200
+read_admission = 0
+datasets = ["imagenetish"]
+mode = ["sync"]
