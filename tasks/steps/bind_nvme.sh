@@ -19,6 +19,18 @@ if [ ! -d "/sys/bus/pci/devices/$BDF" ]; then
 	exit 1
 fi
 
+# A drive on vfio-pci or uio_pci_generic that no stack here took from nvme is
+# where its machine keeps it, and is not taken from there.
+DRIVER=$(basename "$(readlink "/sys/bus/pci/devices/$BDF/driver" 2>/dev/null)" 2>/dev/null)
+case "$DRIVER" in
+	vfio-pci | uio_pci_generic)
+		if [ "$(cat /run/homi/nvme_driver 2>/dev/null)" != "$BDF nvme" ]; then
+			echo "error: $BDF is on $DRIVER, where this machine keeps it; this step needs it on nvme" >&2
+			exit 1
+		fi
+		;;
+esac
+
 # A HOMI stack leaked by an aborted prior run still owns this controller via
 # upcie; tear it down first, or it contends with the kernel nvme driver bound
 # below and wedges the device.

@@ -30,6 +30,13 @@ mkdir -p /run/homi
 # a fresh one.
 "$HERE/clear_homi_stack.sh"
 
+# The driver homi_stack_down.sh gives the drive back to. A record of this
+# drive stays: after a run that never came down, it is not where it began.
+case "$(cat /run/homi/nvme_driver 2>/dev/null)" in
+	"$BDF "*) ;;
+	*) echo "$BDF $(basename "$(readlink "/sys/bus/pci/devices/$BDF/driver" 2>/dev/null)")" > /run/homi/nvme_driver ;;
+esac
+
 # Hand the controller to userspace (unmounts the kernel mount, unbinds nvme,
 # leaves the controller in a clean power-on state).
 "$HERE/unbind_nvme.sh" "$BDF" "$MOUNT"
