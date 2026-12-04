@@ -43,6 +43,14 @@ class Judge(unittest.TestCase):
         self.assertEqual(failures({**READY, "module_iommu_map_pa": "0"}), [])
         self.assertEqual(failures({**READY, "module_vfio-pci": "0"}), [])
 
+    def test_a_drive_that_userspace_has_already(self):
+        found = host_check.judge(
+            {**READY, "drive_driver": "vfio-pci", "iommu": "DMA-FQ", "drive_ns": "",
+             "drive_fs": ""}, TEST)
+        self.assertEqual([text for level, text in found if level == "fail"], [])
+        self.assertIn(("warn", "the file system of 0000:01:00.0 is not checked: "
+                               "the drive is on vfio-pci"), found)
+
     def test_the_boot_disk_is_refused(self):
         found = failures({**READY, "drive_mounts": "/ /boot"})
         self.assertEqual(len(found), 1)
