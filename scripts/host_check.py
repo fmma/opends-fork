@@ -36,6 +36,8 @@ dev=/sys/bus/pci/devices/$BDF
 for t in %(tools)s; do
 	command -v "$t" > /dev/null && echo "tool_$t=1" || echo "tool_$t=0"
 done
+# install_prefix.sh puts this one on the PATH of a build
+[ ! -x /usr/local/cuda/bin/nvcc ] || echo tool_nvcc=1
 pkg-config --exists liburing 2> /dev/null && echo liburing=1 || echo liburing=0
 echo "gpus=$(nvidia-smi -L 2> /dev/null | grep -c '^GPU')"
 echo "drive_class=$(cat "$dev/class" 2> /dev/null)"
@@ -83,7 +85,8 @@ def judge(facts, test, run_cmd=""):
     bdf = test["test"]["nvme_bdf"]
     mount = test["test"]["mount_point"]
     for t in TOOLS:
-        need(facts.get(f"tool_{t}") == "1", f"{t} on the PATH of the login")
+        need(facts.get(f"tool_{t}") == "1", f"{t} on the PATH of the login"
+             + (", or in /usr/local/cuda/bin" if t == "nvcc" else ""))
     need(facts.get("liburing") == "1", "liburing, found by pkg-config")
     need(int(facts.get("gpus") or 0) > 0, "a GPU that nvidia-smi lists")
 
