@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 [xnvme.repository]
-remote = "https://github.com/xnvme/xnvme"
-ref = "060a7f656376afbb825bf5777a3607ec56cc5729"
+remote = "https://github.com/fmma/xnvme"
+ref = "711fa89f1efa98c8ee62e2f07e33030c611fcf96"
 
 [xal.repository]
 remote = "https://github.com/xnvme/xal"

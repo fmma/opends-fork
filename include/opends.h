@@ -194,6 +194,12 @@ OPENDS_API void opends_handle_deregister(opends_handle_t fh);
  * Buffer allocation. Buffers used for I/O must be either allocated
  * through opends_alloc or registered with opends_buf_register so the
  * backend can set up DMA mappings.
+ *
+ * Known issue on ROCm. amdgpu moves the memory of opends_alloc to system
+ * memory, so reads into it land in host RAM, not in VRAM. Until xNVMe
+ * fixes that, allocate with hipMalloc and register the buffer with
+ * opends_buf_register. A registered buffer stays in VRAM when the
+ * controller is on uio_pci_generic.
  */
 OPENDS_API void *opends_alloc(size_t size);
 OPENDS_API void opends_free(void *buf);
